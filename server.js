@@ -1,6 +1,6 @@
 const express = require('express');
 const cors = require('cors');
-
+// const morgan = require('morgan');
 // ================= CREATE APP (MUST BE FIRST) =================
 const app = express();
 
@@ -11,6 +11,9 @@ app.use(express.json());
 
 require('dotenv').config();
 const swaggerUi = require('swagger-ui-express');
+// const swaggerDocument = require('./swagger.json');
+const swaggerSpec = require('./config/swagger');
+
 const loginRoutes = require('./routes/login');
 const registerRoutes = require('./routes/register');
 const db = require('./config/db');
@@ -21,8 +24,13 @@ const { format } = require('mysql2');
 //====upload routes and middleware (if needed)====
 app.use('/uploads', express.static('uploads'));
 
+//======category routes======
+// const categoryController = require('./controllers/category_controller');
+const categoryRoutes = require('./routes/category/category_routes');
+//===================================
+
 console.log("App starting...");
-console.log("PRODUCT ROUTES LOADED:", productRoutes);
+// console.log("PRODUCT ROUTES LOADED:", productRoutes);
 
 
 // ================= CHECK DB =================
@@ -46,9 +54,19 @@ app.use('/api/login', loginRoutes);
 app.use('/api/register', registerRoutes);
 app.use('/api', profileRoutes);
 app.use('/api/products', productRoutes);
+// app.use('/api', categoryRoutes);
+app.use('/api/categories', categoryRoutes);
 
 
 
+
+
+// // ================= SWAGGER SETUP =================
+// const swaggerJsdoc = require('swagger-jsdoc');
+// app.use('/api-docs', swaggerUi.serve, swaggerUi.setup(swaggerSpec, {
+//     customCss: '.swagger-ui .topbar { display: none }',
+//     customSiteTitle: 'Categories API Docs',
+// }));
 
 // ================= SWAGGER UI =================
 
@@ -82,6 +100,8 @@ ROLE SYSTEM:
     ],
 
     paths: {
+
+        //=========user login==========
 
         "/api/profile": {
             get: {
@@ -242,18 +262,6 @@ ROLE SYSTEM:
                     bearerAuth: []
                 }],
 
-                // requestBody: {
-                //     required: true,
-                //     content: {
-                //         "application/json": {
-                //             schema: {
-                //                 $ref: "#/components/schemas/ProductInput"
-                //             }
-                //         }
-                //     }
-                // },
-
-
                 requestBody: {
                     required: true,
                     content: {
@@ -296,7 +304,7 @@ ROLE SYSTEM:
             },
         },
 
-        //single product, update, delete paths can be added here
+        //=====single product, update, delete paths can be added here======
         "/api/products/{id}": {
 
             get: {
@@ -346,17 +354,6 @@ ROLE SYSTEM:
                     required: true,
                     schema: { type: "integer" }
                 }],
-
-                // requestBody: {
-                //     required: true,
-                //     content: {
-                //         "application/json": {
-                //             schema: {
-                //                 $ref: "#/components/schemas/ProductInput"
-                //             }
-                //         }
-                //     }
-                // },
 
 
 
@@ -433,8 +430,431 @@ ROLE SYSTEM:
                     }
                 }
             }
-        }
+        },
 
+
+        // //=====Category paths can be added here======
+        // "/api/categories": {
+
+        //     get: {
+        //         tags: ["Categories"],
+        //         summary: "Get all categories",
+        //         responses: {
+        //             200: {
+        //                 description: "Success",
+        //                 content: {
+        //                     "application/json": {
+        //                         schema: {
+        //                             type: "array",
+        //                             items: {
+        //                                 type: "object",
+        //                                 properties: {
+        //                                     id: { type: "integer" },
+        //                                     name: { type: "string" }
+        //                                 }
+        //                             }
+        //                         }
+        //                     }
+        //                 }
+        //             }
+        //         }
+        //     },
+
+        //     post: {
+        //         tags: ["Categories"],
+        //         summary: "Create category (Admin only)",
+        //         security: [{ bearerAuth: [] }],
+        //         requestBody: {
+        //             required: true,
+        //             content: {
+        //                 "application/json": {
+        //                     schema: {
+        //                         type: "object",
+        //                         properties: {
+        //                             name: { type: "string", example: "String" }
+        //                         }
+        //                     }
+        //                 }
+        //             }
+        //         },
+        //         responses: {
+        //             200: {
+        //                 description: "Created"
+        //             }
+        //         }
+        //     }
+        // },
+
+
+        // //======Category update and delete by ID paths can be added here======
+        // "/api/categories/{id}": {
+
+        //     //======get category by ID (public)======
+        //     get: {
+        //         tags: ["Categories"],
+        //         summary: "Get category by ID",
+        //         security: [
+        //             { bearerAuth: [] }
+        //         ],
+
+        //         parameters: [{
+        //             name: "id",
+        //             in: "path",
+        //             required: true,
+        //             schema: {
+        //                 type: "integer",
+        //                 example: 1
+        //             }
+        //         }],
+
+        //         responses: {
+        //             200: {
+        //                 description: "Category found",
+        //                 content: {
+        //                     "application/json": {
+        //                         schema: {
+        //                             type: "object",
+        //                             properties: {
+        //                                 status: {
+        //                                     type: "string",
+        //                                     example: "SUCCESS"
+        //                                 },
+        //                                 data: {
+        //                                     type: "object",
+        //                                     properties: {
+        //                                         id: { type: "integer", example: 1 },
+        //                                         name: { type: "string", example: "string" }
+        //                                     }
+        //                                 }
+        //                             }
+        //                         }
+        //                     }
+        //                 }
+        //             },
+
+        //             404: {
+        //                 description: "Category not found"
+        //             }
+        //         }
+        //     },
+
+
+
+        //     // ================= PUT (UPDATE CATEGORY)
+        //     put: {
+        //         tags: ["Categories"],
+        //         summary: "Update category (Admin only)",
+        //         security: [
+        //             { bearerAuth: [] }
+        //         ],
+
+        //         parameters: [{
+        //             name: "id",
+        //             in: "path",
+        //             required: true,
+        //             schema: {
+        //                 type: "integer",
+        //                 example: 1
+        //             }
+        //         }],
+
+        //         requestBody: {
+        //             required: true,
+        //             content: {
+        //                 "application/json": {
+        //                     schema: {
+        //                         type: "object",
+        //                         properties: {
+        //                             name: {
+        //                                 type: "string",
+        //                                 example: "string"
+        //                             }
+        //                         }
+        //                     }
+        //                 }
+        //             }
+        //         },
+
+        //         responses: {
+        //             200: {
+        //                 description: "Category updated successfully",
+        //                 content: {
+        //                     "application/json": {
+        //                         example: {
+        //                             status: "SUCCESS",
+        //                             message: "Category updated"
+        //                         }
+        //                     }
+        //                 }
+        //             },
+        //             403: {
+        //                 description: "Forbidden (Admin only)"
+        //             }
+        //         }
+        //     },
+
+        //     // ================= DELETE CATEGORY
+        //     delete: {
+        //         tags: ["Categories"],
+        //         summary: "Delete category (Admin only)",
+        //         security: [
+        //             { bearerAuth: [] }
+        //         ],
+
+        //         parameters: [{
+        //             name: "id",
+        //             in: "path",
+        //             required: true,
+        //             schema: {
+        //                 type: "integer",
+        //                 example: 1
+        //             }
+        //         }],
+
+        //         responses: {
+        //             200: {
+        //                 description: "Category deleted successfully",
+        //                 content: {
+        //                     "application/json": {
+        //                         example: {
+        //                             status: "SUCCESS",
+        //                             message: "Category deleted"
+        //                         }
+        //                     }
+        //                 }
+        //             },
+        //             403: {
+        //                 description: "Forbidden (Admin only)"
+        //             },
+        //             404: {
+        //                 description: "Category not found"
+        //             }
+        //         }
+        //     }
+        // },
+
+
+        //new category endpoints can be added here
+        //========category search endpoint can be added here========
+
+        //=========get all categories==========
+        "/api/categories": {
+
+            get: {
+                tags: ["Categories"],
+                summary: "Get all categories (Public/User/Admin)",
+
+                responses: {
+                    200: {
+                        description: "List of categories",
+                        content: {
+                            "application/json": {
+                                schema: {
+                                    type: "object",
+                                    properties: {
+                                        status: { type: "string", example: "SUCCESS" },
+                                        data: {
+                                            type: "array",
+                                            items: {
+                                                $ref: "#/components/schemas/Category"
+                                            }
+                                        }
+                                    }
+                                }
+                            }
+                        }
+                    }
+                }
+            },
+
+            post: {
+                tags: ["Categories"],
+                summary: "Create new category (Admin only)",
+
+                security: [{
+                    bearerAuth: []
+                }],
+
+                requestBody: {
+                    required: true,
+                    content: {
+                        "multipart/form-data": {
+                            schema: {
+                                type: "object",
+                                required: ["name"],
+                                properties: {
+                                    name: {
+                                        type: "string",
+                                        example: "Drinks"
+                                    },
+                                    description: {
+                                        type: "string",
+                                        example: "For beverages"
+                                    },
+                                    image: {
+                                        type: "string",
+                                        format: "binary"
+                                    }
+                                }
+                            }
+                        }
+                    }
+                },
+
+                responses: {
+                    201: {
+                        description: "Category created successfully",
+                        content: {
+                            "application/json": {
+                                schema: {
+                                    type: "object",
+                                    properties: {
+                                        success: { type: "boolean", example: true },
+                                        message: { type: "string", example: "Category created" },
+                                        data: {
+                                            type: "object",
+                                            properties: {
+                                                id: { type: "integer", example: 1 },
+                                                name: { type: "string", example: "Drinks" },
+                                                description: { type: "string", example: "For beverages" },
+                                                image: { type: "string", example: "file.png" }
+                                            }
+                                        }
+                                    }
+                                }
+                            }
+                        }
+                    },
+
+                    400: {
+                        description: "Validation error"
+                    },
+
+                    403: {
+                        description: "Forbidden (Admin only)"
+                    },
+
+                    500: {
+                        description: "Server error"
+                    }
+                }
+            }
+        },
+
+        //=====single category, update, delete=====
+        "/api/categories/{id}": {
+
+            get: {
+                tags: ["Categories"],
+                summary: "Get category by ID",
+
+                parameters: [{
+                    name: "id",
+                    in: "path",
+                    required: true,
+                    schema: {
+                        type: "integer",
+                        example: 1
+                    }
+                }],
+
+                responses: {
+                    200: {
+                        description: "Single category",
+                        content: {
+                            "application/json": {
+                                schema: {
+                                    type: "object",
+                                    properties: {
+                                        status: { type: "string", example: "SUCCESS" },
+                                        data: {
+                                            $ref: "#/components/schemas/Category"
+                                        }
+                                    }
+                                }
+                            }
+                        }
+                    }
+                }
+            },
+
+            put: {
+                tags: ["Categories"],
+                summary: "Update category",
+                security: [{
+                    bearerAuth: []
+                }],
+
+                parameters: [{
+                    name: "id",
+                    in: "path",
+                    required: true,
+                    schema: { type: "integer" }
+                }],
+
+                requestBody: {
+                    required: true,
+                    content: {
+                        "multipart/form-data": {
+                            schema: {
+                                type: "object",
+                                properties: {
+                                    name: { type: "string" },
+                                    description: { type: "string" },
+                                    image: {
+                                        type: "string",
+                                        format: "binary"
+                                    }
+                                }
+                            }
+                        }
+                    }
+                },
+
+                responses: {
+                    200: {
+                        description: "Updated successfully",
+                        content: {
+                            "application/json": {
+                                example: {
+                                    status: "SUCCESS",
+                                    message: "Category updated"
+                                }
+                            }
+                        }
+                    }
+                }
+            },
+
+            delete: {
+                tags: ["Categories"],
+                summary: "Delete category",
+                security: [{
+                    bearerAuth: []
+                }],
+
+                parameters: [{
+                    name: "id",
+                    in: "path",
+                    required: true,
+                    schema: { type: "integer" }
+                }],
+
+                responses: {
+                    200: {
+                        description: "Deleted successfully",
+                        content: {
+                            "application/json": {
+                                example: {
+                                    status: "SUCCESS",
+                                    message: "Category deleted"
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        },
 
     },
     components: {
@@ -447,6 +867,8 @@ ROLE SYSTEM:
         },
 
         schemas: {
+
+
             User: {
                 type: "object",
                 properties: {
@@ -635,6 +1057,27 @@ ROLE SYSTEM:
 
             },
 
+            //=====category schemas can be added here======
+
+            Category: {
+                type: 'object',
+                properties: {
+                    id: { type: 'integer', example: 1 },
+                    name: { type: 'string', example: 'Electronics' },
+                    description: { type: 'string', example: 'Electronic devices and accessories' },
+                    image: { type: 'string', example: 'https://example.com/image.jpg' },
+                },
+            },
+            CategoryInput: {
+                type: 'object',
+                required: ['name'],
+                properties: {
+                    name: { type: 'string', example: 'Electronics' },
+                    description: { type: 'string', example: 'Electronic devices and accessories' },
+                    image: { type: 'string', example: 'https://example.com/image.jpg' },
+                },
+            },
+
 
             AuthResponse: {
                 type: "object",
@@ -699,7 +1142,21 @@ app.use(
 );
 
 
+// Health check
+app.get('/health', (req, res) => {
+    res.json({ status: 'OK', timestamp: new Date().toISOString() });
+});
 
+// 404 handler
+app.use((req, res) => {
+    res.status(404).json({ success: false, message: `Route ${req.originalUrl} not found` });
+});
+
+// Error handler
+app.use((err, req, res, next) => {
+    console.error(err.stack);
+    res.status(500).json({ success: false, message: 'Internal server error' });
+});
 
 // ================= START SERVER =================
 

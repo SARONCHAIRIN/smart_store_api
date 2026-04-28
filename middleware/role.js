@@ -1,6 +1,6 @@
 module.exports = function(roles = []) {
     // allow single role or array
-     if (typeof roles === "string") {
+    if (typeof roles === "string") {
 
         roles = [roles];
 
